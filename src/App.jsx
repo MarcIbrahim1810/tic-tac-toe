@@ -33,8 +33,7 @@ function deriveGameBoard(gameTurns) {
   return gameBoard;
 }
 
-function deriveWinner(gameBoard, players) {
-  let winner;
+function deriveWinner(gameBoard) {
   for (const combination of WINNING_COMBINATIONS) {
     const firstSquareSymbol =
       gameBoard[combination[0].row][combination[0].column];
@@ -48,30 +47,45 @@ function deriveWinner(gameBoard, players) {
       firstSquareSymbol === secondSquareSymbol &&
       firstSquareSymbol === thirdSquareSymbol
     ) {
-      winner = players[firstSquareSymbol];
+      return firstSquareSymbol;
     }
   }
-  return winner;
+  return null;
 }
+
 function App() {
   const [players, setPlayers] = useState(PLAYERS);
   const [gameTurns, setGameTurns] = useState([]);
+  const [scores, setScores] = useState({ X: 0, O: 0 });
 
   const activePlayer = driveActivePlayer(gameTurns);
   const gameBoard = deriveGameBoard(gameTurns);
-  const winner = deriveWinner(gameBoard, players);
-
-  const hasDraw = gameTurns.length === 9 && !winner;
+  const winnerSymbol = deriveWinner(gameBoard);
+  const winner = winnerSymbol ? players[winnerSymbol] : null;
+  const hasDraw = gameTurns.length === 9 && !winnerSymbol;
 
   function handleSelctSquare(rowIndex, colIndex) {
-    setGameTurns((prevTurns) => {
-      const currentPlayer = driveActivePlayer(prevTurns);
-      const updatedTurns = [
-        { square: { row: rowIndex, col: colIndex }, player: currentPlayer },
-        ...prevTurns,
-      ];
-      return updatedTurns;
-    });
+    if (winnerSymbol || hasDraw || gameBoard[rowIndex][colIndex]) {
+      return;
+    }
+
+    const currentPlayer = activePlayer;
+    const updatedTurns = [
+      { square: { row: rowIndex, col: colIndex }, player: currentPlayer },
+      ...gameTurns,
+    ];
+
+    const updatedBoard = deriveGameBoard(updatedTurns);
+    const roundWinner = deriveWinner(updatedBoard);
+
+    setGameTurns(updatedTurns);
+
+    if (roundWinner) {
+      setScores((prevScores) => ({
+        ...prevScores,
+        [roundWinner]: prevScores[roundWinner] + 1,
+      }));
+    }
   }
 
   function handleRestart() {
@@ -87,9 +101,30 @@ function App() {
     });
   }
 
+  function handleResetScores() {
+    setScores({ X: 0, O: 0 });
+  }
+
   return (
     <main className="game-layout">
       <div id="game-container">
+        <section className="scoreboard" aria-label="Match score">
+          <div className="score-card score-x">
+            <span className="score-symbol">X</span>
+            <span className="score-player">{players.X.trim()}</span>
+            <strong className="score-value">{scores.X}</strong>
+            <span className="score-caption">WINS</span>
+          </div>
+          <div className="score-card score-o">
+            <span className="score-symbol">O</span>
+            <span className="score-player">{players.O.trim()}</span>
+            <strong className="score-value">{scores.O}</strong>
+            <span className="score-caption">WINS</span>
+          </div>
+        </section>
+        <button className="reset-scores" onClick={handleResetScores}>
+          Reset scores
+        </button>
         <ol id="players" className="highlight-player">
           <Player
             initialName={PLAYERS.X}
@@ -104,8 +139,8 @@ function App() {
             onChangeName={handlePlayerNameChange}
           />
         </ol>
-        {(winner || hasDraw) && (
-          <GameOver winner={winner} onRestart={handleRestart} />
+        {(winnerSymbol || hasDraw) && (
+          <GameOver winner={winner} isDraw={hasDraw} onRestart={handleRestart} />
         )}
         <GameBoard onSelectSquare={handleSelctSquare} board={gameBoard} />
       </div>
