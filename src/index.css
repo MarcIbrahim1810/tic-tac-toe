@@ -844,3 +844,225 @@ main.game-layout #log {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Scoreboard */
+.scoreboard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  max-width: 30rem;
+  margin: 0 auto 0.35rem;
+}
+
+.score-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.55rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgba(170, 198, 255, 0.2);
+  border-radius: 15px;
+  background: rgba(8, 18, 40, 0.42);
+  text-align: left;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.score-symbol {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 10px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  background: rgba(73, 174, 255, 0.16);
+  color: #79dcff;
+}
+
+.score-o .score-symbol {
+  color: #ffb779;
+  background: rgba(255, 153, 83, 0.15);
+}
+
+.score-player {
+  overflow: hidden;
+  color: #dce9ff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-value {
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  text-shadow: 0 0 18px rgba(104, 204, 255, 0.4);
+}
+
+.score-caption {
+  color: #91a8ca;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+}
+
+.reset-scores {
+  display: block;
+  margin: 0 auto 1rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid rgba(170, 198, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #9eb4d8;
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.reset-scores:hover {
+  color: #fff;
+  border-color: rgba(112, 210, 255, 0.55);
+  background: rgba(65, 150, 230, 0.16);
+}
+
+/* Winner celebration */
+#game-over.winner-screen {
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 196, 86, 0.2), transparent 15rem),
+    rgba(8, 15, 34, 0.9);
+}
+
+.winner-screen .trophy {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 0.35rem;
+  font-size: clamp(4rem, 14vw, 6rem);
+  line-height: 1.1;
+  filter: drop-shadow(0 0 18px rgba(255, 194, 74, 0.65));
+  animation: trophy-arrive 0.75s cubic-bezier(.18, 1.6, .45, 1) both,
+             trophy-glow 1.8s 0.75s ease-in-out infinite alternate;
+}
+
+.winner-screen .winner-label {
+  position: relative;
+  z-index: 2;
+  margin: 0.3rem 0;
+  color: #ffd77d;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+}
+
+.winner-screen h2 {
+  position: relative;
+  z-index: 2;
+  color: #fff4d5;
+  font-size: clamp(2.2rem, 8vw, 3.4rem);
+  animation: winner-name 0.55s 0.15s both;
+}
+
+.winner-screen .winner-message {
+  position: relative;
+  z-index: 2;
+  margin: 0.2rem 0 0.8rem;
+  color: #8ce5ff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.winner-screen button {
+  position: relative;
+  z-index: 3;
+}
+
+.celebration {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.celebration span {
+  position: absolute;
+  top: -12%;
+  left: calc((var(--i) * 37 + 5) % 100 * 1%);
+  width: 7px;
+  height: 13px;
+  border-radius: 2px;
+  background: hsl(calc(var(--i) * 47), 95%, 68%);
+  opacity: 0;
+  animation: confetti-fall 2.8s calc(var(--i) * -0.11s) ease-in infinite;
+}
+
+.celebration span:nth-child(3n) {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.celebration span:nth-child(2n) {
+  animation-duration: 3.4s;
+}
+
+.draw-screen h2 {
+  color: #e8f1ff;
+}
+
+@keyframes trophy-arrive {
+  0% { opacity: 0; transform: translateY(35px) scale(0.35) rotate(-18deg); }
+  70% { opacity: 1; transform: translateY(-7px) scale(1.14) rotate(5deg); }
+  100% { transform: translateY(0) scale(1) rotate(0); }
+}
+
+@keyframes trophy-glow {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+
+@keyframes winner-name {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes confetti-fall {
+  0% { opacity: 0; transform: translate3d(0, -10px, 0) rotate(0); }
+  10% { opacity: 1; }
+  100% { opacity: 0.85; transform: translate3d(35px, 115vh, 0) rotate(650deg); }
+}
+
+@media (max-width: 520px) {
+  .scoreboard {
+    gap: 0.5rem;
+  }
+
+  .score-card {
+    padding: 0.55rem;
+    column-gap: 0.4rem;
+  }
+
+  .score-symbol {
+    width: 1.9rem;
+    height: 1.9rem;
+    font-size: 1.1rem;
+  }
+
+  .score-player {
+    font-size: 0.68rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winner-screen .trophy,
+  .winner-screen h2,
+  .celebration span {
+    animation: none !important;
+  }
+}
